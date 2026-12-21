@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>galaton.net</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M12 4H4v8h8V8H8' fill='none' stroke='%2333ff66' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,"DejaVu Sans Mono","Courier New",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:var(--mono);color:#cfc;-webkit-user-select:none;user-select:none}
+pre{font-family:inherit}
+
+/* ---------- intro: BBS dial-up ---------- */
+#intro{position:fixed;inset:0;z-index:5;background:#000;padding:6vmin}
+#term{color:#3f6;font-size:clamp(12px,2.2vmin,18px);line-height:1.4;text-shadow:0 0 6px #3f6a;white-space:pre-wrap}
+#term::after{content:"\2588";animation:blink 1s steps(1) infinite}
+#skip{position:fixed;right:16px;bottom:16px;z-index:6;font:11px Tahoma,Verdana,sans-serif;color:#000;background:#c0c0c0;padding:4px 10px;
+  border:2px solid;border-color:#fff #404040 #404040 #fff;cursor:pointer}
+#skip:active{border-color:#404040 #fff #fff #404040}
+
+/* ---------- background plasma ---------- */
+#plasma{position:fixed;inset:0;font-size:clamp(10px,.9vw,18px);line-height:1;white-space:pre;overflow:hidden;opacity:.22}
+
+/* ---------- main ---------- */
+#main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;visibility:hidden}
+body.live #main{visibility:visible}
+#stage{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;padding:4vmin 0}
+.bar{position:absolute;left:0;right:0;top:50%;height:1.6em;margin-top:-.8em;font-size:clamp(10px,2.4vw,22px);opacity:.85;
+  background:linear-gradient(#0000,hsl(var(--h) 100% 25%),hsl(var(--h) 100% 60%),#fff,hsl(var(--h) 100% 60%),hsl(var(--h) 100% 25%),#0000)}
+#logo{position:relative;font-size:clamp(6px,2.6vw,22px);line-height:1;color:#fff;white-space:pre;
+  text-shadow:-2px 0 #ff0050cc,2px 0 #00e0ffcc,0 0 12px #fff6;animation:bob 3s ease-in-out infinite}
+#tag{position:relative;margin-top:3vmin;font-size:clamp(10px,1.6vw,15px);color:#9f9;background:#000a;padding:2px 8px}
+#tag::after{content:"_";animation:blink 1s steps(1) infinite}
+
+/* spinning wireframe cube */
+.cube-wrap{position:relative;width:56px;height:56px;perspective:400px;margin-bottom:5vmin}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:spin 9s linear infinite}
+.cube i{position:absolute;inset:0;border:2px solid #f0f;background:#f0f1;box-shadow:0 0 8px #f0f,inset 0 0 8px #0ff}
+.cube i:nth-child(1){transform:translateZ(28px)}
+.cube i:nth-child(2){transform:rotateY(180deg) translateZ(28px)}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(28px)}
+.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(28px)}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(28px)}
+.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(28px)}
+
+/* sine scroller */
+#scroller{position:fixed;left:0;right:0;bottom:12vh;height:3em;font-size:clamp(16px,3vw,30px);font-weight:bold}
+#scroller span{position:absolute;left:0;top:1em;white-space:pre;will-change:transform;text-shadow:0 0 6px currentColor}
+
+/* corner charms */
+#uc{position:fixed;top:12px;left:12px;padding:4px;background:repeating-linear-gradient(45deg,#fc0 0 8px,#111 8px 16px)}
+#uc b{display:block;background:#000;color:#fc0;font-size:11px;padding:4px 8px;animation:blink 1.2s steps(1) infinite}
+#hits{position:fixed;top:12px;right:12px;text-align:right;font-size:10px;color:#8a8}
+.lcd{position:relative;display:inline-block;margin-top:3px;padding:3px 6px;background:#020;border:2px inset #333;
+  font-size:18px;letter-spacing:3px;color:#3f6;text-shadow:0 0 5px #3f6}
+.lcd::before{content:"8888888";position:absolute;left:6px;top:3px;color:#0f61;text-shadow:none}
+.lcd span{position:relative}
+
+/* CRT overlay */
+#crt{position:fixed;inset:0;z-index:9;pointer-events:none;
+  background:repeating-linear-gradient(0deg,#0005 0 1px,#0000 1px 3px),radial-gradient(ellipse at center,#0000 55%,#000c 100%);
+  animation:flicker 4s infinite}
+
+@keyframes blink{50%{opacity:.15}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes spin{from{transform:rotateX(0) rotateY(0) rotateZ(0)}to{transform:rotateX(360deg) rotateY(720deg) rotateZ(360deg)}}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:.93}}
+
+@media (max-width:600px){
+  .cube-wrap{transform:scale(.7);margin-bottom:2vmin}
+  #uc b{font-size:9px;padding:3px 5px}
+  .lcd{font-size:13px;letter-spacing:2px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="intro"><pre id="term"></pre></div>
+<button id="skip" type="button">[ SKIP INTRO ]</button>
+
+<pre id="plasma" aria-hidden="true"></pre>
+
+<div id="main">
+  <div id="stage">
+    <div class="cube-wrap" aria-hidden="true"><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <pre id="logo" aria-label="GALATON"></pre>
+    <div id="tag">-=[ galaton.net :: est. 2001 :: nothing to see here ]=-</div>
+  </div>
+  <div id="scroller" aria-hidden="true"></div>
+</div>
+
+<div id="uc"><b>UNDER CONSTRUCTION</b></div>
+<div id="hits">VISITORS<br><span class="lcd"><span id="count">0000000</span></span></div>
+<div id="crt"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  /* ---------- figlet-ish logo ---------- */
+  const FONT = {
+    G: [' #### ', '##    ', '## ###', '##  ##', ' #### '],
+    A: [' #### ', '##  ##', '######', '##  ##', '##  ##'],
+    L: ['##    ', '##    ', '##    ', '##    ', '######'],
+    T: ['######', '  ##  ', '  ##  ', '  ##  ', '  ##  '],
+    O: [' #### ', '##  ##', '##  ##', '##  ##', ' #### '],
+    N: ['##  ##', '### ##', '######', '## ###', '##  ##']
+  };
+  const logoRows = [];
+  for (let r = 0; r < 5; r++) logoRows.push([...'GALATON'].map(c => FONT[c][r]).join(' ').replace(/#/g, '\u2588'));
+  $('logo').textContent = logoRows.join('\n');
+
+  /* ---------- copper bars ---------- */
+  const stage = $('stage');
+  const bars = [0, 40, 120, 200, 280].map(h => {
+    const d = document.createElement('div');
+    d.className = 'bar';
+    d.style.setProperty('--h', h);
+    stage.insertBefore(d, stage.firstChild);
+    return d;
+  });
+  let barAmp = 50;
+  function drawBars(t) {
+    bars.forEach((b, i) => {
+      const y = Math.sin(t * 0.0018 + i * 0.75) * barAmp;
+      b.style.transform = `translateY(${y.toFixed(1)}px)`;
+    });
+  }
+
+  /* ---------- ASCII plasma ---------- */
+  const SIN = new Float32Array(1024);
+  for (let i = 0; i < 1024; i++) SIN[i] = Math.sin(i / 1024 * Math.PI * 2);
+  const s = x => SIN[(x | 0) & 1023];
+  const RAMP = ' .:-=+*#%@';
+  const plasmaEl = $('plasma');
+  let cols = 0, rows = 0;
+
+  function charSize(el) {
+    const probe = document.createElement('span');
+    probe.textContent = 'MMMMMMMMMM';
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+    el.appendChild(probe);
+    const r = probe.getBoundingClientRect();
+    probe.remove();
+    return { w: r.width / 10 || 8, h: r.height || 16 };
+  }
+  function sizePlasma() {
+    const c = charSize(plasmaEl);
+    cols = Math.min(240, Math.ceil(innerWidth / c.w));
+    rows = Math.min(220, Math.ceil(innerHeight / c.h));
+  }
+  function drawPlasma(t) {
+    const T = t * 0.06, lines = new Array(rows), n = RAMP.length;
+    for (let y = 0; y < rows; y++) {
+      let line = '';
+      for (let x = 0; x < cols; x++) {
+        const v = s(x * 9 + T) + s(y * 17 - T * 0.8) + s(x * 5 + y * 9 + T * 1.4) + s(s(x * 4 + T * 0.5) * 200 + y * 12 + T);
+        line += RAMP[Math.min(n - 1, ((v + 4) / 8 * n) | 0)];
+      }
+      lines[y] = line;
+    }
+    plasmaEl.textContent = lines.join('\n');
+    plasmaEl.style.color = `hsl(${(t / 60) % 360} 80% 55%)`;
+  }
+
+  /* ---------- sine scroller ---------- */
+  const MSG = '          GALATON.NET PRESENTS ... ABSOLUTELY NOTHING ... ' +
+    'BEST VIEWED IN NETSCAPE 4.0 AT 800x600 ... GREETZ TO EVERYONE STILL ON DIAL-UP ... ' +
+    'NO PNGS WERE HARMED IN THE MAKING OF THIS PAGE ... SIGN MY GUESTBOOK (THERE IS NO GUESTBOOK) ... ' +
+    'THIS SITE IS Y2K COMPLIANT ... HANDCRAFTED IN NOTEPAD.EXE ... ' +
+    'IF YOU CAN READ THIS YOUR MODEM IS WORKING ... PRESS ANY KEY TO CONTINUE ... WHERE IS THE ANY KEY? ...';
+  const scroller = $('scroller');
+  let spans = [], sw = 16, amp = 12;
+  function buildScroller() {
+    scroller.textContent = '';
+    const c = charSize(scroller);
+    sw = c.w; amp = c.h * 0.7;
+    const n = Math.ceil(innerWidth / sw) + 2;
+    spans = [];
+    for (let i = 0; i < n; i++) {
+      const sp = document.createElement('span');
+      sp.c = '';
+      scroller.appendChild(sp);
+      spans.push(sp);
+    }
+  }
+  function drawScroller(t) {
+    const px = t * 0.12, first = Math.floor(px / sw), off = px - first * sw;
+    for (let i = 0; i < spans.length; i++) {
+      const sp = spans[i], k = (first + i) % MSG.length, ch = MSG[k];
+      if (sp.c !== ch) { sp.textContent = ch; sp.c = ch; }
+      const x = i * sw - off;
+      const y = Math.sin(x * 0.011 + t * 0.004) * amp;
+      sp.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      sp.style.color = `hsl(${(x * 0.4 + t * 0.1) % 360} 100% 65%)`;
+    }
+  }
+
+  /* ---------- hit counter ---------- */
+  let hits = +store.get('gn_hits') || 31337 + Math.floor(Math.random() * 5000);
+  const showHits = () => { $('count').textContent = String(hits).padStart(7, '0'); store.set('gn_hits', hits); };
+  function tickHits() {
+    hits += 1;
+    showHits();
+    setTimeout(tickHits, 2000 + Math.random() * 6000);
+  }
+
+  /* ---------- main loop (~30fps, paused when hidden) ---------- */
+  let live = false, raf = 0, last = 0, t0 = 0, hiddenAt = 0;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (now - last < 33) return;
+    last = now;
+    const t = now - t0;
+    drawPlasma(t); drawBars(t); drawScroller(t);
+  }
+  function play() { if (!raf && !RM && !document.hidden) raf = requestAnimationFrame(frame); }
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
+  document.addEventListener('visibilitychange', () => {
+    if (!live) return;
+    if (document.hidden) { hiddenAt = performance.now(); stop(); }
+    else { t0 += performance.now() - hiddenAt; play(); }
+  });
+
+  function layout() {
+    sizePlasma();
+    buildScroller();
+    barAmp = $('logo').offsetHeight * 0.6;
+    if (RM || !raf) { const t = live ? performance.now() - t0 : 0; drawPlasma(t); drawBars(t); drawScroller(t); }
+  }
+  let rz;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => live && layout(), 150); });
+
+  function start() {
+    if (live) return;
+    live = true;
+    store.set('gn_visited', '1');
+    $('intro').remove(); $('skip').remove();
+    document.body.classList.add('live');
+    t0 = performance.now();
+    layout();
+    showHits();
+    if (!RM) setTimeout(tickHits, 3000);
+    play();
+  }
+
+  /* ---------- intro: dial-up boot ---------- */
+  const LINES = [
+    ['ATZ', 0], ['OK', 150],
+    ['ATDT galaton.net', 150],
+    ['RINGING...', 350], ['RINGING...', 350],
+    ['~ pshhhhkkkkkrrrr-kakingkakingkaking-tshchchchch ~', 200],
+    ['CONNECT 28800/ARQ/V34/LAPM/V42BIS', 250],
+    ['Handshake OK', 150],
+    ['Logging in as GUEST ........ ok', 100],
+    ['Loading galaton.net ...', 100]
+  ];
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function intro() {
+    const term = $('term');
+    const k = store.get('gn_visited') ? 0.3 : 1; // returning visitors get the fast modem
+    for (const [line, pause] of LINES) {
+      await sleep(pause * k);
+      for (const c of line + '\n') {
+        if (live) return;
+        term.textContent += c;
+        await sleep(12 * k);
+      }
+    }
+    await sleep(350 * k);
+    start();
+  }
+
+  if (RM) start();
+  else {
+    ['keydown', 'pointerdown'].forEach(ev => addEventListener(ev, start, { once: true }));
+    intro();
+  }
+})();
+</script>
+</body>
+</html>
